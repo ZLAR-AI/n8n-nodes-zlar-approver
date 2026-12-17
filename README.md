@@ -1,16 +1,37 @@
+<img src="credentials/zlar.png" width="56" alt="ZLAR">
+
 # ZLAR Approver for n8n
 
-Ask someone to review an action on their phone. Continue only after verifying their signed decision, then tell ZLAR what happened.
+[![Validate](https://github.com/ZLAR-AI/n8n-nodes-zlar-approver/actions/workflows/validate.yml/badge.svg)](https://github.com/ZLAR-AI/n8n-nodes-zlar-approver/actions/workflows/validate.yml)
+[![License MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-This private beta contains two nodes for the hosted service at [approvals.zlar.ai](https://approvals.zlar.ai). It targets self-hosted n8n 2.50.14 with Node.js 24. The package is not published or verified for n8n Cloud.
+Pause an n8n workflow so someone can review a proposed action on their phone. **ZLAR Request Approval** verifies the signed decision and routes the result. Connect the action to **Approved**, then use **ZLAR Report Outcome** to tell the approver what happened.
 
-[Run the phone approval demo](demo/README.md) to pair a phone, configure all three ZLAR steps and try a sample workflow.
+[Install](#install) · [Run the demo](demo/README.md) · [Download ZLAR Approver](https://www.zlar.ai/zlar-approver) · [Troubleshooting](#troubleshooting)
 
-## Install the beta
+![The approved path runs from Start through ZLAR Request Approval to Record demo update and ZLAR Report Outcome. Separate branches handle refusal, expiry and action failure.](docs/images/workflow.png)
 
-From an authorized checkout, run the following commands on a machine with Node.js 24 and npm.
+The green path shows a successful demo run. The person approved the text “Release notes ready for review” and n8n recorded it in the workflow output. Refusing or letting the request expire skips that step.
+
+## Install
+
+[`@zlar/n8n-nodes-zlar-approver`](https://www.npmjs.com/package/@zlar/n8n-nodes-zlar-approver) targets **self-hosted n8n**. We tested with n8n 2.50.14 and Node.js 24. Verification for n8n Cloud is pending.
+
+### From npm
+
+1. As an instance owner or admin, open **Instance settings → Community nodes → Install**.
+2. Enter `@zlar/n8n-nodes-zlar-approver` including the scope. Review the package and the risks of installing community code before confirming **Install**.
+3. Search the node picker for **ZLAR Request Approval** and **ZLAR Report Outcome**, then [pair your phone](#quick-start).
+
+If you already installed the scoped package, use **Update** in the Community nodes list when a new version is available. If your instance blocks unverified packages, check with your administrator.
+
+### Install from source
+
+To build a local archive from a checkout, run the following commands with Git and npm.
 
 ```sh
+git clone https://github.com/ZLAR-AI/n8n-nodes-zlar-approver.git
+cd n8n-nodes-zlar-approver
 npm ci --ignore-scripts
 npm test
 npm pack
@@ -20,20 +41,24 @@ Install the resulting archive into your self-hosted instance's nodes directory. 
 
 ```sh
 mkdir -p "$HOME/.n8n/nodes"
-npm install --prefix "$HOME/.n8n/nodes" --ignore-scripts --legacy-peer-deps "$PWD/n8n-nodes-zlar-approver-0.2.0-beta.1.tgz"
+npm install --prefix "$HOME/.n8n/nodes" --ignore-scripts --legacy-peer-deps "$PWD/zlar-n8n-nodes-zlar-approver-0.2.1.tgz"
 ```
 
-The host needs to resolve its own `n8n-workflow` peer. Install the same package on each worker, restart when idle and refresh the editor. Search the node picker for **ZLAR**. The registry Install button cannot find a private beta.
+The host needs to resolve its own `n8n-workflow` peer. Install the same package on each worker, restart when idle and refresh the editor. Search the node picker for **ZLAR**. If you use a process manager, restart the service that owns the running instance.
 
-## Pair a phone
+## Quick start
 
-1. Open [self-service pairing](https://approvals.zlar.ai/join) if enabled, or ask the operator for access to the pairing console. Scan the QR code with ZLAR Approver. Compare the fingerprints before confirming.
-2. Create a **ZLAR API** credential in n8n. Save the one-time bearer token in the credential and enter the trusted destination public key. The connection test checks the token against `GET /v1/whoami`. Decision verification uses the pinned key. Verify that key with the operator.
-3. Select the same credential on **each** ZLAR step, including failure branches. Save and reopen the workflow to confirm the selections. Leave Approver empty to use the credential's phone. Never paste the token into node parameters, workflow exports or issue reports.
+1. **Get the app.** Follow the [ZLAR Approver download links](https://www.zlar.ai/zlar-approver) for your phone.
+2. **Pair your phone.** Open [approvals.zlar.ai](https://approvals.zlar.ai), choose **Start pairing** and copy the **Destination public key**. Verify the key with your service operator. Scan the QR code in the app. Choose **Confirm pairing** on the site and confirm only if the fingerprints match. Keep the one-time token page open.
+3. **Import the demo.** Download the raw [workflow.json](demo/workflow.json). In a new n8n workflow, choose **… → Import from File** and select it.
+4. **Create a ZLAR API credential** in **ZLAR Request Approval**. Enter the token without the `Bearer` prefix and the verified destination public key. Save it, then select that same credential in **ZLAR Report Outcome** and **Report demo failure**. Leave **Approver** unset to use the paired phone.
+5. **Execute the workflow.** Review the request on your phone. If you confirm, look for `zlarOutcome.status` set to `executed` in the final node. Try a second run and refuse to see the **Refused** branch.
 
-Version 1 workflows still use Bearer Auth and the request node's public key field. To try version 2, duplicate a workflow and replace both node types, including error branches. Configure the new credential and check all expressions referring to the request node.
+<img src="docs/images/mobile-approval.jpeg" width="300" alt="ZLAR Approver showing the proposed internal update, its reference, time remaining, and Cancel and Confirm buttons">
 
-## Try a workflow
+See the [demo guide](demo/README.md) for [switching phones or specifying an approver](demo/README.md#change-the-approver-id-or-name) and the failure path.
+
+## More examples
 
 Import one of these JSON files into n8n. They use manual triggers, sample data and a local Edit Fields action. No email, payment or deployment is sent. Executing a template makes a real approval request and reports the result of the local simulation.
 
@@ -43,15 +68,27 @@ Import one of these JSON files into n8n. They use manual triggers, sample data a
 
 Select the credential on all three ZLAR steps. Execute from **Start** and review the phone. Test refusal as well as approval. Only the Approved path should record a local result.
 
+## Node reference
+
 ### ZLAR Request Approval
 
-Set a title, description and up to eight labeled details. Show the values the person is deciding on. Set a lifetime between 15 and 3,600 seconds and a poll interval between 5 and 60 seconds. Each decision is bound to the original input, approval ID, idempotency key and execution metadata. Version 2 saves pending state with n8n and schedules another check using its wait mechanism. It needs one item per invocation. Use Loop Over Items with a batch size of one for multiple inputs. No inbound webhook is needed.
+| Field | What to enter |
+| --- | --- |
+| Title and Description | Name the action and explain what will happen if approved. |
+| Details | Up to eight label and value pairs. Include the exact values the next step will use. |
+| Expires In (Seconds) | 15–3,600 seconds. Defaults to 600. |
+| Poll Interval (Seconds) | 5–60 seconds. Defaults to 15. |
+| Additional Options → Approver | Optional full pairing name. If supplied, it must match the credential. |
+
+Each decision is bound to the original input, approval ID, idempotency key and execution metadata. Version 2 saves pending state with n8n and schedules another check using its wait mechanism. It needs one item per invocation. Use Loop Over Items with a batch size of one for multiple inputs. No inbound webhook is needed.
 
 Outputs are **Approved**, **Refused**, and **Expired or Cancelled**. Invalid signatures, mismatches, transport errors and local timeouts stop the workflow. Keep errors separate from the Approved branch. The output preserves the input and adds `json.zlar` with the approval ID, status, decision time, reviewed details, workflow ID and execution ID.
 
 ### ZLAR Report Outcome
 
-Use the same workflow execution. When intervening nodes replace data, use `{{ $('ZLAR Request Approval').item.json.zlar.approvalId }}` with item linking intact. The node checks the service acknowledgement and adds `json.zlarOutcome`.
+Report the result in the same workflow execution. **Approval ID** defaults to `{{ $json.zlar.approvalId }}`. **Status** defaults to **Unknown**. When intervening nodes replace data, use `{{ $('ZLAR Request Approval').item.json.zlar.approvalId }}` with item linking intact. The node checks the service acknowledgement and adds `json.zlarOutcome`.
+
+Use **Additional Options** for an external reference or an optional reason code when the status is **Unknown**. Selecting **Failed** displays a required **Reason Code** field.
 
 | Result | When to use |
 | --- | --- |
@@ -61,9 +98,26 @@ Use the same workflow execution. When intervening nodes replace data, use `{{ $(
 
 Avoid replaying an external action just to retry a report. An interrupted workflow can leave an approval without an execution result. A new execution has a different ID.
 
-## Trust and privacy
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| Question marks or disconnected nodes | Restart the running n8n service and workers after installation, then hard-refresh the editor. Confirm both ZLAR nodes appear in the picker. If connections are missing, import the v2 file into a new workflow. |
+| A report node asks for credentials | Open that node and select the same ZLAR API credential used for the request. Check the failure branch too. |
+| `403 wrong_approver` | Remove **Approver** from **Additional Options** or enter the exact name assigned during pairing. |
+| Credential test passes but signature verification fails | The test checks the token at `/v1/whoami`. Verify the destination public key separately with the operator. Keep the action stopped until verification succeeds. |
+| Request stays pending | Check the paired phone and wait for the next poll. If the request expires, review the proposed action again before starting another run. |
+
+## Security and privacy
+
+The nodes send the request text, details, workflow and execution identifiers, and any reported result to [approvals.zlar.ai](https://approvals.zlar.ai). Store the bearer token only in n8n credentials. Never include it in workflow JSON, screenshots or support requests.
+
 
 ZLAR authenticates the workflow's success report and signs an execution receipt. It cannot independently establish that an external system executed an action. The workflow owner can bypass nodes. Enforce sensitive actions at the destination, bind the actual action to reviewed values and use idempotency at the receiving system. Limit access to credentials, execution history, approval metadata and queued data. Do not put secrets in approval details or error codes.
+
+## Support
+
+For pairing help or private reports, email [hello@zlar.ai](mailto:hello@zlar.ai). For reproducible bugs, [open a GitHub issue](https://github.com/ZLAR-AI/n8n-nodes-zlar-approver/issues) with your n8n version, package version and sanitized steps to reproduce.
 
 ## Development
 

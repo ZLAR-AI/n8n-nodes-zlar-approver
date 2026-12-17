@@ -1,5 +1,6 @@
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 
+const { name: packageName } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const templates = [
 	['email', 'Review email', 'Recipient', 'recipient@example.com', 'Subject', 'Quarterly update'],
 	['invoice', 'Review invoice', 'Invoice', 'INV-019', 'Amount', 'USD 125.00'],
@@ -25,7 +26,7 @@ for (const [file, title, label, value, otherLabel, otherValue] of templates) {
 	const start = add('Start', 'n8n-nodes-base.manualTrigger', 0, 0);
 	const request = add(
 		'ZLAR Request Approval',
-		'n8n-nodes-zlar-approver.zlarRequestApproval',
+		packageName + '.zlarRequestApproval',
 		240,
 		0,
 		{
@@ -68,7 +69,7 @@ for (const [file, title, label, value, otherLabel, otherValue] of templates) {
 	const report = (name, y, status, reasonCode) =>
 		add(
 			name,
-			'n8n-nodes-zlar-approver.zlarReportOutcome',
+			packageName + '.zlarReportOutcome',
 			780,
 			y,
 			{

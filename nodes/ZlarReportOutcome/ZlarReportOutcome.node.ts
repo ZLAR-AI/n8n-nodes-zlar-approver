@@ -50,14 +50,32 @@ export class ZlarReportOutcome implements INodeType {
 					{ name: 'Unknown', value: 'unknown' },
 				],
 			},
-			{ displayName: 'External Reference', name: 'externalRef', type: 'string', default: '' },
 			{
 				displayName: 'Reason Code',
 				name: 'reasonCode',
 				type: 'string',
 				default: '',
-				displayOptions: { show: { status: ['failed', 'unknown'] } },
-				description: 'Required for failure. Use a short code without spaces or private details.',
+				required: true,
+				displayOptions: { show: { status: ['failed'] } },
+				description: 'Use a short failure code without spaces or private details',
+			},
+			{
+				displayName: 'Additional Options',
+				name: 'additionalOptions',
+				type: 'collection',
+				placeholder: 'Add Option',
+				default: {},
+				options: [
+					{ displayName: 'External Reference', name: 'externalRef', type: 'string', default: '' },
+					{
+						displayName: 'Reason Code',
+						name: 'reasonCode',
+						type: 'string',
+						default: '',
+						displayOptions: { show: { '/status': ['unknown'] } },
+						description: 'Short code explaining why execution is uncertain',
+					},
+				],
 			},
 		],
 	};
@@ -69,8 +87,17 @@ export class ZlarReportOutcome implements INodeType {
 			const text = (name: string) => String(this.getNodeParameter(name, i, '')).trim();
 			const id = text('approvalId');
 			const status = text('status');
-			const ref = text('externalRef');
-			const reason = status === 'executed' ? '' : text('reasonCode');
+			const options = this.getNodeParameter('additionalOptions', i, {}) as {
+				externalRef?: string;
+				reasonCode?: string;
+			};
+			const ref = String(options.externalRef ?? '').trim();
+			const reason =
+				status === 'failed'
+					? text('reasonCode')
+					: status === 'unknown'
+						? String(options.reasonCode ?? '').trim()
+						: '';
 			if (!/^[\w-]+$/.test(id) || !['executed', 'failed', 'unknown'].includes(status))
 				throw Error('Invalid approval ID or outcome');
 			if ((status === 'failed' || reason) && !/^[a-zA-Z0-9_.:-]{1,80}$/.test(reason))

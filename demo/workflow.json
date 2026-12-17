@@ -15,10 +15,10 @@
     {
       "id": "6bb8d746-549e-4c88-9d89-607e5e5f4460",
       "name": "ZLAR Request Approval",
-      "type": "n8n-nodes-zlar-approver.zlarRequestApproval",
+      "type": "@zlar/n8n-nodes-zlar-approver.zlarRequestApproval",
       "typeVersion": 2,
       "parameters": {
-        "approver": "",
+        "additionalOptions": {},
         "title": "Approve internal update",
         "description": "Demo only. Record the following update in workflow output.",
         "details": {
@@ -66,7 +66,7 @@
     {
       "id": "08ce1f36-00f5-468a-a2eb-b128ce7d312d",
       "name": "ZLAR Report Outcome",
-      "type": "n8n-nodes-zlar-approver.zlarReportOutcome",
+      "type": "@zlar/n8n-nodes-zlar-approver.zlarReportOutcome",
       "typeVersion": 2,
       "parameters": {
         "approvalId": "={{ $('ZLAR Request Approval').item.json.zlar.approvalId }}",
@@ -81,7 +81,7 @@
     {
       "id": "5cca5075-20a9-4e19-8274-18a3699468e3",
       "name": "Report demo failure",
-      "type": "n8n-nodes-zlar-approver.zlarReportOutcome",
+      "type": "@zlar/n8n-nodes-zlar-approver.zlarReportOutcome",
       "typeVersion": 2,
       "parameters": {
         "approvalId": "={{ $('ZLAR Request Approval').item.json.zlar.approvalId }}",

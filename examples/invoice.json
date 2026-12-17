@@ -15,7 +15,7 @@
     {
       "id": "60f69423-6ad2-4be2-a79f-200b39854d01",
       "name": "ZLAR Request Approval",
-      "type": "n8n-nodes-zlar-approver.zlarRequestApproval",
+      "type": "@zlar/n8n-nodes-zlar-approver.zlarRequestApproval",
       "position": [
         240,
         0
@@ -69,7 +69,7 @@
     {
       "id": "60f69423-6ad2-4be2-a79f-200b39854d03",
       "name": "Report success",
-      "type": "n8n-nodes-zlar-approver.zlarReportOutcome",
+      "type": "@zlar/n8n-nodes-zlar-approver.zlarReportOutcome",
       "position": [
         780,
         -200
@@ -84,7 +84,7 @@
     {
       "id": "60f69423-6ad2-4be2-a79f-200b39854d04",
       "name": "Report local failure",
-      "type": "n8n-nodes-zlar-approver.zlarReportOutcome",
+      "type": "@zlar/n8n-nodes-zlar-approver.zlarReportOutcome",
       "position": [
         780,
         0
