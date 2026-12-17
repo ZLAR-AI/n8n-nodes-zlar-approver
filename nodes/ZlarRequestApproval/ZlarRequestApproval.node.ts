@@ -41,13 +41,6 @@ export class ZlarRequestApproval implements INodeType {
 				required: true,
 				description: 'Pinned P-256 public key from the ZLAR pairing console',
 			},
-			{
-				displayName: 'Approver',
-				name: 'approver',
-				type: 'string',
-				default: '',
-				description: 'Leave empty to use the phone paired with this credential',
-			},
 			{ displayName: 'Title', name: 'title', type: 'string', default: '', required: true },
 			{ displayName: 'Description', name: 'description', type: 'string', default: '', required: true },
 			{
@@ -84,6 +77,22 @@ export class ZlarRequestApproval implements INodeType {
 				default: 15,
 				typeOptions: { minValue: 5, maxValue: 60 },
 			},
+			{
+				displayName: 'Additional Options',
+				name: 'additionalOptions',
+				type: 'collection',
+				placeholder: 'Add Option',
+				default: {},
+				options: [
+					{
+						displayName: 'Approver',
+						name: 'approver',
+						type: 'string',
+						default: '',
+						description: 'Leave empty to use the phone paired with this credential',
+					},
+				],
+			},
 		],
 	};
 
@@ -100,7 +109,8 @@ export class ZlarRequestApproval implements INodeType {
 				? String((await this.getCredentials('zlarApi', i)).publicKey ?? '').trim()
 				: text('publicKey').trim();
 			if (!/^[\w-]{87}$/.test(publicKey)) throw Error('Set the pinned ZLAR destination public key');
-			const approver = text('approver').trim();
+			const options = this.getNodeParameter('additionalOptions', i, {}) as { approver?: string };
+			const approver = String(options.approver ?? '').trim();
 			const ttl = Number(this.getNodeParameter('expiresIn', i, 600));
 			const interval = Number(this.getNodeParameter('pollSeconds', i, 15));
 			if (

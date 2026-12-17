@@ -19,7 +19,7 @@
       "typeVersion": 1,
       "parameters": {
         "publicKey": "",
-        "approver": "",
+        "additionalOptions": {},
         "title": "Approve internal update",
         "description": "Demo only. Record the following update in workflow output.",
         "details": {

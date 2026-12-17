@@ -30,7 +30,7 @@ If **Record demo update** errors, **Report demo failure** sends `failed` with re
 
 ## Change the approver ID or name
 
-Open **ZLAR Request Approval → Parameters → Approver**. In the JSON this field is `parameters.approver`.
+Open **ZLAR Request Approval → Parameters → Additional Options → Add Option → Approver**. In the JSON this field is `parameters.additionalOptions.approver`.
 
 - **Use the paired phone** by leaving the field empty. This is the demo default.
 - **Require a specific pairing** by entering the exact full name shown after pairing, including any dots. A mismatch returns `403 wrong_approver`.

@@ -67,7 +67,7 @@ for (const version of [1, 2]) {
 		assert.equal(w.nodes.length, 8);
 		assert.equal(start.type, 'n8n-nodes-base.manualTrigger');
 		assert.equal(request.type, pkg.name + '.zlarRequestApproval');
-		assert.equal(request.parameters.approver, '');
+		assert.deepEqual(request.parameters.additionalOptions, {});
 		assert.equal(request.parameters.publicKey, version === 1 ? '' : undefined);
 		assert.equal(action.type, 'n8n-nodes-base.set');
 		assert.equal(action.onError, 'continueErrorOutput');

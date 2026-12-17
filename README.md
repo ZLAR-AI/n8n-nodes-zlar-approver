@@ -29,7 +29,7 @@ The host needs to resolve its own `n8n-workflow` peer. Install the same package 
 
 1. Open [self-service pairing](https://approvals.zlar.ai/join) if enabled, or ask the operator for access to the pairing console. Scan the QR code with ZLAR Approver. Compare the fingerprints before confirming.
 2. Create a **ZLAR API** credential in n8n. Save the one-time bearer token in the credential and enter the trusted destination public key. The connection test checks the token against `GET /v1/whoami`. Decision verification uses the pinned key. Verify that key with the operator.
-3. Select the same credential on **each** ZLAR step, including failure branches. Save and reopen the workflow to confirm the selections. Leave Approver empty to use the credential's phone. Never paste the token into node parameters, workflow exports or issue reports.
+3. Select the same credential on **each** ZLAR step, including failure branches. Save and reopen the workflow to confirm the selections. Leave Approver unset under **Additional Options** to use the credential's phone. Never paste the token into node parameters, workflow exports or issue reports.
 
 Version 1 workflows still use Bearer Auth and the request node's public key field. To try version 2, duplicate a workflow and replace both node types, including error branches. Configure the new credential and check all expressions referring to the request node.
 
@@ -52,6 +52,8 @@ Outputs are **Approved**, **Refused**, and **Expired or Cancelled**. Invalid sig
 ### ZLAR Report Outcome
 
 Use the same workflow execution. When intervening nodes replace data, use `{{ $('ZLAR Request Approval').item.json.zlar.approvalId }}` with item linking intact. The node checks the service acknowledgement and adds `json.zlarOutcome`.
+
+Use **Additional Options** for an external reference or an optional reason code when the status is **Unknown**. Selecting **Failed** displays a required **Reason Code** field.
 
 | Result | When to use |
 | --- | --- |

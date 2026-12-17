@@ -18,7 +18,7 @@
       "type": "n8n-nodes-zlar-approver.zlarRequestApproval",
       "typeVersion": 2,
       "parameters": {
-        "approver": "",
+        "additionalOptions": {},
         "title": "Approve internal update",
         "description": "Demo only. Record the following update in workflow output.",
         "details": {

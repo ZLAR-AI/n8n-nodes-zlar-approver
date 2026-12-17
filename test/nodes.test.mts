@@ -42,6 +42,7 @@ function signed(options, status) {
 		status,
 		approval_id: 'abc',
 		metadata: meta,
+		...(options.body.approver ? { approver: options.body.approver } : {}),
 		idempotency_key: options.headers['Idempotency-Key'],
 		decided_at: Math.floor(Date.now() / 1000),
 		receipt: { body: { outcome: 'committed' } },
@@ -64,6 +65,7 @@ test('pending polls once, preserves input, links the approved item', async () =>
 	const ctx = context({ publicKey: pin, pollSeconds: 5 }, (opts) => {
 		if (opts.method === 'POST') {
 			created = opts;
+			assert.equal(opts.body.approver, undefined);
 			return { approval_id: 'abc', status: 'awaiting_approval', expires_at: opts.body.expires_at };
 		}
 		assert.equal(opts.url, 'https://approvals.zlar.ai/v1/approvals/abc');
@@ -106,7 +108,15 @@ test('tampered decision, cancellation and credential restrictions fail closed', 
 });
 test('outcomes bind to workflow and execution, reject wrong acknowledgement', async () => {
 	for (const status of ['executed', 'failed', 'unknown']) {
-		const params = { status, approvalId: 'abc', reasonCode: 'demo_error', externalRef: 'inv' };
+		const params = {
+			status,
+			approvalId: 'abc',
+			reasonCode: status === 'failed' ? 'demo_error' : '',
+			additionalOptions: {
+				externalRef: 'inv',
+				reasonCode: status === 'unknown' ? 'demo_error' : 'ignored',
+			},
+		};
 		const result = await outcome.execute.call(
 			context(params, (opts) => {
 				assert.equal(opts.url, 'https://approvals.zlar.ai/v1/approvals/abc/outcome');
@@ -142,14 +152,18 @@ test('version 2 persists a pending request and verifies on resume without recrea
 	const calls = [];
 	const waits = [];
 	let created;
-	const ctx = context({ title: 'original', description: 'execute once' }, (opts) => {
-		calls.push(opts.method);
-		if (opts.method === 'POST') {
-			created = opts;
-			return { approval_id: 'abc', status: 'awaiting_approval', expires_at: opts.body.expires_at };
-		}
-		return signed(created, 'approved');
-	});
+	const ctx = context(
+		{ title: 'original', description: 'execute once', additionalOptions: { approver: 'demo.phone' } },
+		(opts) => {
+			calls.push(opts.method);
+			if (opts.method === 'POST') {
+				created = opts;
+				assert.equal(opts.body.approver, 'demo.phone');
+				return { approval_id: 'abc', status: 'awaiting_approval', expires_at: opts.body.expires_at };
+			}
+			return signed(created, 'approved');
+		},
+	);
 	ctx.getContext = () => state;
 	ctx.getNode = () => ({ id: 'node', typeVersion: 2 });
 	ctx.getCredentials = async (name) => {
@@ -173,4 +187,12 @@ test('version 2 persists a pending request and verifies on resume without recrea
 	assert.deepEqual(calls, ['POST', 'GET']);
 	assert.equal(result[0][0].json.zlar.status, 'approved');
 	assert.equal(restored.pendingApproval, undefined);
+});
+
+test('failed outcomes require a reason even when an optional unknown reason was set', async () => {
+	const ctx = context(
+		{ approvalId: 'abc', status: 'failed', additionalOptions: { reasonCode: 'timeout' } },
+		() => assert.fail('Unexpected request'),
+	);
+	await assert.rejects(outcome.execute.call(ctx), /valid ZLAR reason code/);
 });
