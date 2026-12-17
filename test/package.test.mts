@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const pkg = require('../package.json');
+test('n8n package entry points, themed icons and credential versions resolve', () => {
+	const [path] = pkg.n8n.credentials;
+	const creds = new (require('../' + path).ZlarApi)();
+	assert.equal(creds.name, 'zlarApi');
+	assert.equal(creds.test.request.url, '/v1/whoami');
+	for (const file of pkg.n8n.nodes) {
+		const [Node] = Object.values(require('../' + file));
+		const { description } = new Node();
+		for (const icon of Object.values(description.icon))
+			assert.ok(existsSync(file.slice(0, file.lastIndexOf('/') + 1) + icon.slice(5)));
+		for (const [v, name] of [
+			[1, 'httpBearerAuth'],
+			[2, 'zlarApi'],
+		]) {
+			const selected = description.credentials.filter((c) =>
+				c.displayOptions.show['@version'].includes(v),
+			);
+			assert.deepEqual(
+				selected.map((c) => c.name),
+				[name],
+			);
+		}
+	}
+});
+for (const file of ['email', 'invoice', 'deployment']) {
+	test(file + ' example binds the action to approval and handles failure', () => {
+		const w = JSON.parse(readFileSync('examples/' + file + '.json', 'utf8'));
+		const get = (name) => w.nodes.find((n) => n.name === name);
+		const targets = (name) => w.connections[name].main.map((a) => get(a[0].node));
+		const [request] = targets('Start');
+		assert.equal(request.type, pkg.name + '.zlarRequestApproval');
+		const [action, no, expired] = targets(request.name);
+		assert.equal(action.type, 'n8n-nodes-base.set');
+		assert.equal(action.onError, 'continueErrorOutput');
+		assert.equal(w.connections[no.name], undefined);
+		assert.equal(w.connections[expired.name], undefined);
+		const reports = targets(action.name);
+		assert.deepEqual(
+			reports.map((r) => r.parameters.status),
+			['executed', 'failed'],
+		);
+		for (const n of [request, ...reports]) {
+			assert.equal(n.typeVersion, 2);
+			assert.equal(n.credentials, undefined);
+		}
+		for (const n of reports) assert.equal(n.type, pkg.name + '.zlarReportOutcome');
+	});
+}
