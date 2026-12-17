@@ -4,7 +4,7 @@ Ask someone to review an action on their phone. Continue only after verifying th
 
 This private beta contains two nodes for the hosted service at [approvals.zlar.ai](https://approvals.zlar.ai). It targets self-hosted n8n 2.50.14 with Node.js 24. The package is not published or verified for n8n Cloud.
 
-[Run the phone approval demo](demo/README.md) to pair a phone, configure both nodes and try a sample workflow.
+[Run the phone approval demo](demo/README.md) to pair a phone, configure all three ZLAR steps and try a sample workflow.
 
 ## Install the beta
 
