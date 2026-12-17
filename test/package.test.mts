@@ -58,3 +58,32 @@ for (const file of ['email', 'invoice', 'deployment']) {
 		for (const n of reports) assert.equal(n.type, pkg.name + '.zlarReportOutcome');
 	});
 }
+
+test('demo uses the credential pairing and reports only after an approved update', () => {
+	const w = JSON.parse(readFileSync('demo/workflow.json', 'utf8'));
+	const [start, request, action, report] = w.nodes;
+	assert.equal(w.nodes.length, 4);
+	assert.equal(start.type, 'n8n-nodes-base.manualTrigger');
+	assert.equal(request.type, pkg.name + '.zlarRequestApproval');
+	assert.equal(request.parameters.approver, '');
+	assert.equal(action.type, 'n8n-nodes-base.set');
+	assert.equal(action.onError, undefined);
+	assert.equal(action.parameters.includeOtherFields, true);
+	assert.equal(action.parameters.assignments.assignments[0].value, '={{ $json.zlar.details[0].value }}');
+	assert.equal(report.type, pkg.name + '.zlarReportOutcome');
+	assert.equal(report.parameters.status, 'executed');
+	assert.equal(
+		report.parameters.approvalId,
+		"={{ $('" + request.name + "').item.json.zlar.approvalId }}",
+	);
+	for (const n of [request, report]) {
+		assert.equal(n.typeVersion, 2);
+		assert.equal(n.credentials, undefined);
+	}
+	const edge = (n) => [{ node: n.name, type: 'main', index: 0 }];
+	assert.deepEqual(w.connections, {
+		[start.name]: { main: [edge(request)] },
+		[request.name]: { main: [edge(action), [], []] },
+		[action.name]: { main: [edge(report)] },
+	});
+});
