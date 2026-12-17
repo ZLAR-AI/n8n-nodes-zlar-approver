@@ -14,7 +14,7 @@ export class ZlarRequestApproval implements INodeType {
 		name: 'zlarRequestApproval',
 		group: ['transform'],
 		version: [1, 2],
-		icon: { light: 'file:zlar.svg', dark: 'file:zlar-dark.svg' },
+		icon: { light: 'file:zlar.png', dark: 'file:zlar.png' },
 		usableAsTool: undefined,
 		subtitle: '={{$parameter["title"]}}',
 		description: 'Wait for a verified decision from a paired phone at approvals.zlar.ai',

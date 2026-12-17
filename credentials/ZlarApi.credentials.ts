@@ -8,7 +8,7 @@ import type {
 export class ZlarApi implements ICredentialType {
 	name = 'zlarApi';
 	displayName = 'ZLAR API';
-	icon = { light: 'file:zlar.svg', dark: 'file:zlar-dark.svg' } as const;
+	icon = { light: 'file:zlar.png', dark: 'file:zlar.png' } as const;
 	documentationUrl = 'https://github.com/ZLAR-AI/n8n-nodes-zlar-approver#pair-a-phone';
 	properties: INodeProperties[] = [
 		{

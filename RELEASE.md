@@ -1,6 +1,6 @@
 # Beta release checklist
 
-1. Review only this repository for public distribution, including history, license, contact details, example data, SVG branding and documentation. Obtain approval for public access and distribution. Keep private service code and live configuration out of this package.
+1. Review only this repository for public distribution, including history, license, contact details, example data, PNG branding and documentation. Obtain approval for public access and distribution. Keep private service code and live configuration out of this package.
 2. Run the validation workflow. Check the npm archive contents. Exercise each template against a dedicated test account, including refusal, cancellation, malformed credentials, network interruption, restarting a worker while waiting, expiry and reporting an uncertain action.
 3. Verify that the hosted service supports the intended signup volume, grant renewal, revocation, request limits, abuse controls and retention policy. Confirm the onboarding instructions with a new user.
 4. After approval, use a public ZLAR organization repository and a reviewed version commit with package.json private set to false. Confirm the npm package name, owner and maintainer identity. Configure the npm trusted publisher for ZLAR-AI/n8n-nodes-zlar-approver and release.yml, with a protected npm environment. Verify the current npm first-publication process if the package does not exist yet.

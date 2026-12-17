@@ -13,7 +13,7 @@ export class ZlarReportOutcome implements INodeType {
 		name: 'zlarReportOutcome',
 		group: ['transform'],
 		version: [1, 2],
-		icon: { light: 'file:zlar.svg', dark: 'file:zlar-dark.svg' },
+		icon: { light: 'file:zlar.png', dark: 'file:zlar.png' },
 		usableAsTool: undefined,
 		subtitle: '={{$parameter["status"]}}',
 		description: 'Report the result of an approved action to approvals.zlar.ai',

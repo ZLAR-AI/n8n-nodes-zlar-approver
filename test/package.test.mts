@@ -1,19 +1,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const pkg = require('../package.json');
+function checkLogo(file: string, icon: { light: string; dark: string }) {
+	assert.deepEqual(icon, { light: 'file:zlar.png', dark: 'file:zlar.png' });
+	assert.deepEqual(readFileSync(join(dirname(file), 'zlar.png')), readFileSync('credentials/zlar.png'));
+}
+
 test('n8n package entry points, themed icons and credential versions resolve', () => {
 	const [path] = pkg.n8n.credentials;
 	const creds = new (require('../' + path).ZlarApi)();
 	assert.equal(creds.name, 'zlarApi');
+	checkLogo(path, creds.icon);
 	assert.equal(creds.test.request.url, '/v1/whoami');
 	for (const file of pkg.n8n.nodes) {
 		const [Node] = Object.values(require('../' + file));
 		const { description } = new Node();
-		for (const icon of Object.values(description.icon))
-			assert.ok(existsSync(file.slice(0, file.lastIndexOf('/') + 1) + icon.slice(5)));
+		checkLogo(file, description.icon);
 		for (const [v, name] of [
 			[1, 'httpBearerAuth'],
 			[2, 'zlarApi'],
