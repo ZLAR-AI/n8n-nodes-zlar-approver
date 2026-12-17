@@ -1,0 +1,207 @@
+{
+  "name": "ZLAR • Review invoice",
+  "nodes": [
+    {
+      "id": "60f69423-6ad2-4be2-a79f-200b39854d00",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {},
+      "typeVersion": 1
+    },
+    {
+      "id": "60f69423-6ad2-4be2-a79f-200b39854d01",
+      "name": "ZLAR Request Approval",
+      "type": "n8n-nodes-zlar-approver.zlarRequestApproval",
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "operation": "requestApproval",
+        "title": "Review invoice",
+        "description": "Simulation only. Record this decision in the workflow output.",
+        "details": {
+          "rows": [
+            {
+              "label": "Invoice",
+              "value": "INV-019"
+            },
+            {
+              "label": "Amount",
+              "value": "USD 125.00"
+            }
+          ]
+        },
+        "expiresIn": 600,
+        "pollSeconds": 15
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "60f69423-6ad2-4be2-a79f-200b39854d02",
+      "name": "Record simulated invoice action",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        500,
+        -100
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e42bc01e-6114-420f-8d43-0c5c33aaf563",
+              "name": "reviewedDetails",
+              "type": "string",
+              "value": "={{ JSON.stringify($json.zlar.details) }}"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "typeVersion": 3.4,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "60f69423-6ad2-4be2-a79f-200b39854d03",
+      "name": "Report success",
+      "type": "n8n-nodes-zlar-approver.zlarReportOutcome",
+      "position": [
+        780,
+        -200
+      ],
+      "parameters": {
+        "operation": "reportOutcome",
+        "approvalId": "={{ $('ZLAR Request Approval').item.json.zlar.approvalId }}",
+        "status": "executed"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "60f69423-6ad2-4be2-a79f-200b39854d04",
+      "name": "Report local failure",
+      "type": "n8n-nodes-zlar-approver.zlarReportOutcome",
+      "position": [
+        780,
+        0
+      ],
+      "parameters": {
+        "operation": "reportOutcome",
+        "approvalId": "={{ $('ZLAR Request Approval').item.json.zlar.approvalId }}",
+        "status": "failed",
+        "reasonCode": "simulation_failed"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "60f69423-6ad2-4be2-a79f-200b39854d05",
+      "name": "Refused",
+      "type": "n8n-nodes-base.noOp",
+      "position": [
+        500,
+        120
+      ],
+      "parameters": {},
+      "typeVersion": 1
+    },
+    {
+      "id": "60f69423-6ad2-4be2-a79f-200b39854d06",
+      "name": "Expired or cancelled",
+      "type": "n8n-nodes-base.noOp",
+      "position": [
+        500,
+        320
+      ],
+      "parameters": {},
+      "typeVersion": 1
+    },
+    {
+      "id": "60f69423-6ad2-4be2-a79f-200b39854d07",
+      "name": "Stop after failure",
+      "type": "n8n-nodes-base.stopAndError",
+      "position": [
+        1030,
+        0
+      ],
+      "parameters": {
+        "errorMessage": "The local simulation failed."
+      },
+      "typeVersion": 1
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "ZLAR Request Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ZLAR Request Approval": {
+      "main": [
+        [
+          {
+            "node": "Record simulated invoice action",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Refused",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Expired or cancelled",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record simulated invoice action": {
+      "main": [
+        [
+          {
+            "node": "Report success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report local failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report local failure": {
+      "main": [
+        [
+          {
+            "node": "Stop after failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

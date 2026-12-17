@@ -1,0 +1,122 @@
+{
+  "name": "ZLAR – Approve an internal update",
+  "nodes": [
+    {
+      "id": "7828e9ba-2efa-49f6-8e7f-dda82db6cf9f",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {},
+      "typeVersion": 1
+    },
+    {
+      "id": "d7ac7600-8c27-4f51-afc2-21fa3fccf7ef",
+      "name": "ZLAR Request Approval",
+      "type": "n8n-nodes-zlar-approver.zlarRequestApproval",
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "operation": "requestApproval",
+        "title": "Approve internal update",
+        "description": "Demo only. Record this update in the workflow output.",
+        "details": {
+          "rows": [
+            {
+              "label": "Update",
+              "value": "Release notes ready for review"
+            }
+          ]
+        },
+        "expiresIn": 600,
+        "pollSeconds": 15,
+        "approver": ""
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "30490ec4-8888-4013-93c2-8bbbbc3293ba",
+      "name": "Record update",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        520,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e42bc01e-6114-420f-8d43-0c5c33aaf563",
+              "name": "update",
+              "type": "string",
+              "value": "={{ $json.zlar.details[0].value }}"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "typeVersion": 3.4
+    },
+    {
+      "id": "b1833ed6-934f-4776-ab17-58ae9a84e7c1",
+      "name": "ZLAR Report Outcome",
+      "type": "n8n-nodes-zlar-approver.zlarReportOutcome",
+      "position": [
+        780,
+        0
+      ],
+      "parameters": {
+        "operation": "reportOutcome",
+        "approvalId": "={{ $('ZLAR Request Approval').item.json.zlar.approvalId }}",
+        "status": "executed"
+      },
+      "typeVersion": 2
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "ZLAR Request Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ZLAR Request Approval": {
+      "main": [
+        [
+          {
+            "node": "Record update",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [],
+        []
+      ]
+    },
+    "Record update": {
+      "main": [
+        [
+          {
+            "node": "ZLAR Report Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
