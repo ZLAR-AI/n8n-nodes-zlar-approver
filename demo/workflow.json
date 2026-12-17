@@ -2,28 +2,25 @@
   "name": "ZLAR – Approve an internal update",
   "nodes": [
     {
-      "id": "7828e9ba-2efa-49f6-8e7f-dda82db6cf9f",
+      "id": "06a2a510-a2f6-469f-87c6-020c9500c18b",
       "name": "Start",
       "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
       "position": [
         0,
-        0
-      ],
-      "parameters": {},
-      "typeVersion": 1
+        100
+      ]
     },
     {
-      "id": "d7ac7600-8c27-4f51-afc2-21fa3fccf7ef",
+      "id": "6bb8d746-549e-4c88-9d89-607e5e5f4460",
       "name": "ZLAR Request Approval",
       "type": "n8n-nodes-zlar-approver.zlarRequestApproval",
-      "position": [
-        260,
-        0
-      ],
+      "typeVersion": 2,
       "parameters": {
-        "operation": "requestApproval",
+        "approver": "",
         "title": "Approve internal update",
-        "description": "Demo only. Record this update in the workflow output.",
+        "description": "Demo only. Record the following update in workflow output.",
         "details": {
           "rows": [
             {
@@ -34,48 +31,103 @@
         },
         "expiresIn": 600,
         "pollSeconds": 15,
-        "approver": ""
+        "operation": "requestApproval"
       },
-      "typeVersion": 2
+      "position": [
+        240,
+        100
+      ]
     },
     {
-      "id": "30490ec4-8888-4013-93c2-8bbbbc3293ba",
-      "name": "Record update",
+      "id": "c432b209-19c4-4e2b-86f9-a8efcc09280f",
+      "name": "Record demo update",
       "type": "n8n-nodes-base.set",
-      "position": [
-        520,
-        0
-      ],
+      "typeVersion": 3.4,
       "parameters": {
         "assignments": {
           "assignments": [
             {
-              "id": "e42bc01e-6114-420f-8d43-0c5c33aaf563",
+              "id": "c5669578-2232-4b60-a3d8-e6a48cadf164",
               "name": "update",
-              "type": "string",
-              "value": "={{ $json.zlar.details[0].value }}"
+              "value": "={{ $json.zlar.details[0].value }}",
+              "type": "string"
             }
           ]
         },
         "includeOtherFields": true,
         "options": {}
       },
-      "typeVersion": 3.4
+      "position": [
+        520,
+        -100
+      ],
+      "onError": "continueErrorOutput"
     },
     {
-      "id": "b1833ed6-934f-4776-ab17-58ae9a84e7c1",
+      "id": "08ce1f36-00f5-468a-a2eb-b128ce7d312d",
       "name": "ZLAR Report Outcome",
       "type": "n8n-nodes-zlar-approver.zlarReportOutcome",
-      "position": [
-        780,
-        0
-      ],
+      "typeVersion": 2,
       "parameters": {
-        "operation": "reportOutcome",
         "approvalId": "={{ $('ZLAR Request Approval').item.json.zlar.approvalId }}",
-        "status": "executed"
+        "status": "executed",
+        "operation": "reportOutcome"
       },
-      "typeVersion": 2
+      "position": [
+        810,
+        -170
+      ]
+    },
+    {
+      "id": "5cca5075-20a9-4e19-8274-18a3699468e3",
+      "name": "Report demo failure",
+      "type": "n8n-nodes-zlar-approver.zlarReportOutcome",
+      "typeVersion": 2,
+      "parameters": {
+        "approvalId": "={{ $('ZLAR Request Approval').item.json.zlar.approvalId }}",
+        "status": "failed",
+        "reasonCode": "demo_update_failed",
+        "operation": "reportOutcome"
+      },
+      "position": [
+        810,
+        30
+      ]
+    },
+    {
+      "id": "ae402da3-bf6b-47b3-a45d-d3253600fa71",
+      "name": "Demo update failed",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "parameters": {
+        "errorMessage": "Demo update failed. ZLAR has been notified."
+      },
+      "position": [
+        1070,
+        30
+      ]
+    },
+    {
+      "id": "92fd9d95-7250-4fee-8796-32d2b339b1b8",
+      "name": "Refused",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        520,
+        150
+      ]
+    },
+    {
+      "id": "61a5ce82-edec-4c12-ac96-bcb19136eb09",
+      "name": "Expired or cancelled",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        520,
+        350
+      ]
     }
   ],
   "connections": {
@@ -94,20 +146,50 @@
       "main": [
         [
           {
-            "node": "Record update",
+            "node": "Record demo update",
             "type": "main",
             "index": 0
           }
         ],
-        [],
-        []
+        [
+          {
+            "node": "Refused",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Expired or cancelled",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
-    "Record update": {
+    "Record demo update": {
       "main": [
         [
           {
             "node": "ZLAR Report Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report demo failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report demo failure": {
+      "main": [
+        [
+          {
+            "node": "Demo update failed",
             "type": "main",
             "index": 0
           }

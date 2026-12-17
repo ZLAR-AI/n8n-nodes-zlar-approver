@@ -59,31 +59,45 @@ for (const file of ['email', 'invoice', 'deployment']) {
 	});
 }
 
-test('demo uses the credential pairing and reports only after an approved update', () => {
-	const w = JSON.parse(readFileSync('demo/workflow.json', 'utf8'));
-	const [start, request, action, report] = w.nodes;
-	assert.equal(w.nodes.length, 4);
-	assert.equal(start.type, 'n8n-nodes-base.manualTrigger');
-	assert.equal(request.type, pkg.name + '.zlarRequestApproval');
-	assert.equal(request.parameters.approver, '');
-	assert.equal(action.type, 'n8n-nodes-base.set');
-	assert.equal(action.onError, undefined);
-	assert.equal(action.parameters.includeOtherFields, true);
-	assert.equal(action.parameters.assignments.assignments[0].value, '={{ $json.zlar.details[0].value }}');
-	assert.equal(report.type, pkg.name + '.zlarReportOutcome');
-	assert.equal(report.parameters.status, 'executed');
-	assert.equal(
-		report.parameters.approvalId,
-		"={{ $('" + request.name + "').item.json.zlar.approvalId }}",
-	);
-	for (const n of [request, report]) {
-		assert.equal(n.typeVersion, 2);
-		assert.equal(n.credentials, undefined);
-	}
-	const edge = (n) => [{ node: n.name, type: 'main', index: 0 }];
-	assert.deepEqual(w.connections, {
-		[start.name]: { main: [edge(request)] },
-		[request.name]: { main: [edge(action), [], []] },
-		[action.name]: { main: [edge(report)] },
+for (const version of [1, 2]) {
+	test('demo v' + version + ' routes every decision and both action outcomes', () => {
+		const file = version === 1 ? 'workflow-v1.json' : 'workflow.json';
+		const w = JSON.parse(readFileSync('demo/' + file, 'utf8'));
+		const [start, request, action, ok, fail, stop, refused, expired] = w.nodes;
+		assert.equal(w.nodes.length, 8);
+		assert.equal(start.type, 'n8n-nodes-base.manualTrigger');
+		assert.equal(request.type, pkg.name + '.zlarRequestApproval');
+		assert.equal(request.parameters.approver, '');
+		assert.equal(request.parameters.publicKey, version === 1 ? '' : undefined);
+		assert.equal(action.type, 'n8n-nodes-base.set');
+		assert.equal(action.onError, 'continueErrorOutput');
+		assert.equal(action.parameters.includeOtherFields, true);
+		assert.equal(
+			action.parameters.assignments.assignments[0].value,
+			'={{ $json.zlar.details[0].value }}',
+		);
+		assert.equal(ok.parameters.status, 'executed');
+		assert.equal(fail.parameters.status, 'failed');
+		assert.equal(fail.parameters.reasonCode, 'demo_update_failed');
+		assert.equal(stop.type, 'n8n-nodes-base.stopAndError');
+		for (const n of [refused, expired]) assert.equal(n.type, 'n8n-nodes-base.noOp');
+		for (const n of [ok, fail]) {
+			assert.equal(n.type, pkg.name + '.zlarReportOutcome');
+			assert.equal(
+				n.parameters.approvalId,
+				"={{ $('" + request.name + "').item.json.zlar.approvalId }}",
+			);
+		}
+		for (const n of [request, ok, fail]) {
+			assert.equal(n.typeVersion, version);
+			assert.equal(n.credentials, undefined);
+		}
+		const edge = (n) => [{ node: n.name, type: 'main', index: 0 }];
+		assert.deepEqual(w.connections, {
+			[start.name]: { main: [edge(request)] },
+			[request.name]: { main: [edge(action), edge(refused), edge(expired)] },
+			[action.name]: { main: [edge(ok), edge(fail)] },
+			[fail.name]: { main: [edge(stop)] },
+		});
 	});
-});
+}
