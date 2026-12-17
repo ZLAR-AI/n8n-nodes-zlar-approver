@@ -1,8 +1,8 @@
 {
 	"name": "n8n-nodes-zlar-approver",
-	"version": "0.2.0-beta.1",
+	"version": "0.2.0",
 	"description": "Request signed ZLAR phone approvals and report workflow outcomes",
-	"private": true,
+	"private": false,
 	"license": "MIT",
 	"keywords": [
 		"n8n-community-node-package"

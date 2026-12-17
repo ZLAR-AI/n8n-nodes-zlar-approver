@@ -2,7 +2,7 @@
 
 This demo sends a real request to ZLAR Approver. If you approve, n8n copies the reviewed text into its execution output and reports that step as executed. Nothing is posted or emailed.
 
-[Download ZLAR Approver](https://www.zlar.ai/zlar-approver) on your phone and [install the beta](../README.md#install-the-beta) on your self-hosted n8n instance first. If you already have a paired phone and a working credential, skip to [Import and run](#import-and-run).
+[Download ZLAR Approver](https://www.zlar.ai/zlar-approver) on your phone and [install from source](../README.md#install-from-source) on your self-hosted n8n instance first. If you already have a paired phone and a working credential, skip to [Import and run](#import-and-run).
 
 ## Get a credential from ZLAR
 
