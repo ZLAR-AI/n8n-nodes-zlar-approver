@@ -60,13 +60,14 @@ for (const file of ['email', 'invoice', 'deployment']) {
 }
 
 for (const version of [1, 2]) {
+	const packageName = version === 1 ? 'n8n-nodes-zlar-approver' : pkg.name;
 	test('demo v' + version + ' routes every decision and both action outcomes', () => {
 		const file = version === 1 ? 'workflow-v1.json' : 'workflow.json';
 		const w = JSON.parse(readFileSync('demo/' + file, 'utf8'));
 		const [start, request, action, ok, fail, stop, refused, expired] = w.nodes;
 		assert.equal(w.nodes.length, 8);
 		assert.equal(start.type, 'n8n-nodes-base.manualTrigger');
-		assert.equal(request.type, pkg.name + '.zlarRequestApproval');
+		assert.equal(request.type, packageName + '.zlarRequestApproval');
 		assert.deepEqual(request.parameters.additionalOptions, {});
 		assert.equal(request.parameters.publicKey, version === 1 ? '' : undefined);
 		assert.equal(action.type, 'n8n-nodes-base.set');
@@ -82,7 +83,7 @@ for (const version of [1, 2]) {
 		assert.equal(stop.type, 'n8n-nodes-base.stopAndError');
 		for (const n of [refused, expired]) assert.equal(n.type, 'n8n-nodes-base.noOp');
 		for (const n of [ok, fail]) {
-			assert.equal(n.type, pkg.name + '.zlarReportOutcome');
+			assert.equal(n.type, packageName + '.zlarReportOutcome');
 			assert.equal(
 				n.parameters.approvalId,
 				"={{ $('" + request.name + "').item.json.zlar.approvalId }}",

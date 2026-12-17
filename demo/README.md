@@ -32,7 +32,9 @@ Open **ZLAR Request Approval → Parameters → Additional Options → Add Optio
 
 ## Earlier installations
 
-For package 0.1.0 only, import [workflow-v1.json](workflow-v1.json). Select **Bearer Auth** on all three ZLAR steps, restrict allowed domains to `approvals.zlar.ai` and enter the destination public key on **ZLAR Request Approval**. The Approver field is directly on that node in 0.1.0.
+The current demo uses `@zlar/n8n-nodes-zlar-approver`. If you tested an unscoped v2 build, import the current workflow in a fresh canvas and reselect your credential on all three steps.
+
+For the unscoped package 0.1.0 only, import [workflow-v1.json](workflow-v1.json). Select **Bearer Auth** on all three ZLAR steps, restrict allowed domains to `approvals.zlar.ai` and enter the destination public key on **ZLAR Request Approval**. The Approver field is directly on that node in 0.1.0.
 
 ## Need help?
 

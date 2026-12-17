@@ -15,7 +15,7 @@ The green path shows a successful demo run. The person approved the text “Rele
 
 ## Install from source
 
-Version 0.2.0 targets **self-hosted n8n 2.50.14 with Node.js 24**. The package is unpublished on npm and has no n8n Cloud verification. Build it from the [public repository](https://github.com/ZLAR-AI/n8n-nodes-zlar-approver) with Git and npm.
+`@zlar/n8n-nodes-zlar-approver` version 0.2.0 targets **self-hosted n8n 2.50.14 with Node.js 24**. The package is unpublished on npm and has no n8n Cloud verification. Build it from the [public repository](https://github.com/ZLAR-AI/n8n-nodes-zlar-approver) with Git and npm.
 
 ```sh
 git clone https://github.com/ZLAR-AI/n8n-nodes-zlar-approver.git
@@ -29,7 +29,7 @@ Install the resulting archive into your self-hosted instance's nodes directory. 
 
 ```sh
 mkdir -p "$HOME/.n8n/nodes"
-npm install --prefix "$HOME/.n8n/nodes" --ignore-scripts --legacy-peer-deps "$PWD/n8n-nodes-zlar-approver-0.2.0.tgz"
+npm install --prefix "$HOME/.n8n/nodes" --ignore-scripts --legacy-peer-deps "$PWD/zlar-n8n-nodes-zlar-approver-0.2.0.tgz"
 ```
 
 The host needs to resolve its own `n8n-workflow` peer. Install the same package on each worker, restart when idle and refresh the editor. Search the node picker for **ZLAR**. If you use a process manager, restart the service that owns the running instance.
