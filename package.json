@@ -1,0 +1,23 @@
+{
+  "name": "n8n-nodes-zlar-approver",
+  "version": "0.1.0",
+  "description": "Request signed ZLAR phone approvals and report workflow outcomes",
+  "private": true,
+  "license": "UNLICENSED",
+  "keywords": ["n8n-community-node-package"],
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test test/*.test.mts"
+  },
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "nodes": ["dist/ZlarRequestApproval.node.js", "dist/ZlarReportOutcome.node.js"]
+  },
+  "peerDependencies": {"n8n-workflow": ">=2.50.12 <3"},
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "n8n-workflow": "2.50.12",
+    "typescript": "7.0.2"
+  }
+}
