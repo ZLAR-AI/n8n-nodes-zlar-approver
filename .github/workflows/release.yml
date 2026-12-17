@@ -24,6 +24,14 @@ jobs:
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
+      - name: Check npm version for trusted publishing
+        run: |
+          npm_version=$(npm --version)
+          echo "Using npm $npm_version"
+          printf '%s\n' 11.5.1 "$npm_version" | sort -V -C || {
+            echo "::error::Trusted publishing requires npm 11.5.1 or newer"
+            exit 1
+          }
       - name: Require explicit package release settings
         env:
           VERSION: ${{ inputs.version }}
