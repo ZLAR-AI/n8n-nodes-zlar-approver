@@ -1,6 +1,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const { name: packageName } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+const { name: packageName } = JSON.parse(
+	readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
+);
 const templates = [
 	['email', 'Review email', 'Recipient', 'recipient@example.com', 'Subject', 'Quarterly update'],
 	['invoice', 'Review invoice', 'Invoice', 'INV-019', 'Amount', 'USD 125.00'],
@@ -24,26 +26,20 @@ for (const [file, title, label, value, otherLabel, otherValue] of templates) {
 		connections[name] = { main: targets.map((node) => [{ node, type: 'main', index: 0 }]) };
 	}
 	const start = add('Start', 'n8n-nodes-base.manualTrigger', 0, 0);
-	const request = add(
-		'ZLAR Request Approval',
-		packageName + '.zlarRequestApproval',
-		240,
-		0,
-		{
-			operation: 'requestApproval',
-			title,
-			description: 'Simulation only. Record this decision in the workflow output.',
-			details: {
-				rows: [
-					{ label, value },
-					{ label: otherLabel, value: otherValue },
-				],
-			},
-			expiresIn: 600,
-			pollSeconds: 15,
+	const request = add('ZLAR Request Approval', packageName + '.zlarApprover', 240, 0, {
+		resource: 'approval',
+		operation: 'requestApproval',
+		title,
+		description: 'Simulation only. Record this decision in the workflow output.',
+		details: {
+			rows: [
+				{ label, value },
+				{ label: otherLabel, value: otherValue },
+			],
 		},
-		2,
-	);
+		expiresIn: 600,
+		pollSeconds: 15,
+	});
 	const action = add(
 		'Record simulated ' + file + ' action',
 		'n8n-nodes-base.set',
@@ -67,19 +63,13 @@ for (const [file, title, label, value, otherLabel, otherValue] of templates) {
 	);
 	nodes.at(-1).onError = 'continueErrorOutput';
 	const report = (name, y, status, reasonCode) =>
-		add(
-			name,
-			packageName + '.zlarReportOutcome',
-			780,
-			y,
-			{
-				operation: 'reportOutcome',
-				approvalId: "={{ $('ZLAR Request Approval').item.json.zlar.approvalId }}",
-				status,
-				reasonCode,
-			},
-			2,
-		);
+		add(name, packageName + '.zlarApprover', 780, y, {
+			resource: 'execution',
+			operation: 'reportOutcome',
+			approvalId: "={{ $('ZLAR Request Approval').item.json.zlar.approvalId }}",
+			status,
+			reasonCode,
+		});
 	const success = report('Report success', -200, 'executed');
 	const failure = report('Report local failure', 0, 'failed', 'simulation_failed');
 	link(start, request);
