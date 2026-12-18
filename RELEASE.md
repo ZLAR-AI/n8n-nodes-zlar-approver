@@ -4,7 +4,7 @@ This release removes both legacy node types. Follow the [migration guide](README
 
 - Run `npm ci --ignore-scripts`, `npm test`, `npm run lint`, `npm run scan`, `node scripts/examples.mjs && git diff --exit-code -- examples` and `npm pack --dry-run`. Confirm one registered action node, one credential and no legacy templates.
 - Install the archive in a test instance. Verify the picker, operation-specific fields and three approval outputs versus one report output. Import the eight-node demo and check all seven connections. Test both reports with the same credential and verify the approval ID after the action.
-- Replace `docs/images/workflow.png` after live testing. Retain the mobile screenshot if the phone UI still matches.
+- Retain the mobile screenshot if the phone UI still matches.
 - In the verification submission, describe the signed ZLAR API decisions and execution acknowledgements. Include the migration notes and confirm the service-domain contact, npm scope, public repository and provenance.
 
 1. Review only this repository for public distribution, including history, license, contact details, example data, PNG branding and documentation. Obtain approval for public access and distribution. Keep private service code and live configuration out of this package.

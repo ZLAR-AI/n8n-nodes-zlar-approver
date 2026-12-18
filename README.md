@@ -11,8 +11,6 @@ Pause an n8n workflow so someone can review a proposed action on their phone. **
 
 ![The approved path runs from Start through ZLAR Request Approval to Record demo update and ZLAR Report Outcome. Separate branches handle refusal, expiry and action failure.](docs/images/workflow.png)
 
-*The workflow screenshot shows the previous node design. It will be replaced after live testing.*
-
 The green path shows a successful demo run. The person approved the text “Release notes ready for review” and n8n recorded it in the workflow output. Refusing or letting the request expire skips that step.
 
 ## Migrating to 0.3.0
