@@ -2,10 +2,6 @@ import { createHash, verify } from 'node:crypto';
 import type { IExecuteFunctions, IDataObject } from 'n8n-workflow';
 
 const host = 'approvals.zlar.ai';
-export const credentials = [
-	{ name: 'httpBearerAuth', required: true, displayOptions: { show: { '@version': [1] } } },
-	{ name: 'zlarApi', required: true, displayOptions: { show: { '@version': [2] } } },
-];
 export const api = 'https://' + host + '/v1/approvals';
 export type Metadata = { workflow_id: string; execution_id: string };
 export type Input = {
@@ -53,8 +49,7 @@ export async function call(
 	body?: IDataObject,
 	key?: string,
 ): Promise<Response> {
-	const credential = ctx.getNode().typeVersion === 2 ? 'zlarApi' : 'httpBearerAuth';
-	const creds = await ctx.getCredentials(credential, index);
+	const creds = await ctx.getCredentials('zlarApi', index);
 	const mode = creds.allowedHttpRequestDomains;
 	const allowed = String(creds.allowedDomains ?? '')
 		.split(',')
@@ -63,10 +58,10 @@ export async function call(
 		mode === 'none' ||
 		(mode === 'domains' && !allowed.includes(host) && !allowed.includes('*.zlar.ai'))
 	)
-		throw Error('Allow approvals.zlar.ai in the selected Bearer Auth credential');
+		throw Error('Allow approvals.zlar.ai in the selected ZLAR API credential');
 	const signal = ctx.getExecutionCancelSignal();
 	signal?.throwIfAborted();
-	const row = await ctx.helpers.httpRequestWithAuthentication.call(ctx, credential, {
+	const row = await ctx.helpers.httpRequestWithAuthentication.call(ctx, 'zlarApi', {
 		url: api + suffix,
 		method: body ? 'POST' : 'GET',
 		json: true,

@@ -15,12 +15,13 @@
     {
       "id": "60f69423-6ad2-4be2-a79f-200b39854d01",
       "name": "ZLAR Request Approval",
-      "type": "@zlar/n8n-nodes-zlar-approver.zlarRequestApproval",
+      "type": "@zlar/n8n-nodes-zlar-approver.zlarApprover",
       "position": [
         240,
         0
       ],
       "parameters": {
+        "resource": "approval",
         "operation": "requestApproval",
         "title": "Review deployment",
         "description": "Simulation only. Record this decision in the workflow output.",
@@ -39,7 +40,7 @@
         "expiresIn": 600,
         "pollSeconds": 15
       },
-      "typeVersion": 2
+      "typeVersion": 1
     },
     {
       "id": "60f69423-6ad2-4be2-a79f-200b39854d02",
@@ -69,33 +70,35 @@
     {
       "id": "60f69423-6ad2-4be2-a79f-200b39854d03",
       "name": "Report success",
-      "type": "@zlar/n8n-nodes-zlar-approver.zlarReportOutcome",
+      "type": "@zlar/n8n-nodes-zlar-approver.zlarApprover",
       "position": [
         780,
         -200
       ],
       "parameters": {
+        "resource": "execution",
         "operation": "reportOutcome",
         "approvalId": "={{ $('ZLAR Request Approval').item.json.zlar.approvalId }}",
         "status": "executed"
       },
-      "typeVersion": 2
+      "typeVersion": 1
     },
     {
       "id": "60f69423-6ad2-4be2-a79f-200b39854d04",
       "name": "Report local failure",
-      "type": "@zlar/n8n-nodes-zlar-approver.zlarReportOutcome",
+      "type": "@zlar/n8n-nodes-zlar-approver.zlarApprover",
       "position": [
         780,
         0
       ],
       "parameters": {
+        "resource": "execution",
         "operation": "reportOutcome",
         "approvalId": "={{ $('ZLAR Request Approval').item.json.zlar.approvalId }}",
         "status": "failed",
         "reasonCode": "simulation_failed"
       },
-      "typeVersion": 2
+      "typeVersion": 1
     },
     {
       "id": "60f69423-6ad2-4be2-a79f-200b39854d05",

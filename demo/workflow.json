@@ -15,8 +15,8 @@
     {
       "id": "6bb8d746-549e-4c88-9d89-607e5e5f4460",
       "name": "ZLAR Request Approval",
-      "type": "@zlar/n8n-nodes-zlar-approver.zlarRequestApproval",
-      "typeVersion": 2,
+      "type": "@zlar/n8n-nodes-zlar-approver.zlarApprover",
+      "typeVersion": 1,
       "parameters": {
         "additionalOptions": {},
         "title": "Approve internal update",
@@ -31,6 +31,7 @@
         },
         "expiresIn": 600,
         "pollSeconds": 15,
+        "resource": "approval",
         "operation": "requestApproval"
       },
       "position": [
@@ -66,11 +67,12 @@
     {
       "id": "08ce1f36-00f5-468a-a2eb-b128ce7d312d",
       "name": "ZLAR Report Outcome",
-      "type": "@zlar/n8n-nodes-zlar-approver.zlarReportOutcome",
-      "typeVersion": 2,
+      "type": "@zlar/n8n-nodes-zlar-approver.zlarApprover",
+      "typeVersion": 1,
       "parameters": {
         "approvalId": "={{ $('ZLAR Request Approval').item.json.zlar.approvalId }}",
         "status": "executed",
+        "resource": "execution",
         "operation": "reportOutcome"
       },
       "position": [
@@ -81,12 +83,13 @@
     {
       "id": "5cca5075-20a9-4e19-8274-18a3699468e3",
       "name": "Report demo failure",
-      "type": "@zlar/n8n-nodes-zlar-approver.zlarReportOutcome",
-      "typeVersion": 2,
+      "type": "@zlar/n8n-nodes-zlar-approver.zlarApprover",
+      "typeVersion": 1,
       "parameters": {
         "approvalId": "={{ $('ZLAR Request Approval').item.json.zlar.approvalId }}",
         "status": "failed",
         "reasonCode": "demo_update_failed",
+        "resource": "execution",
         "operation": "reportOutcome"
       },
       "position": [

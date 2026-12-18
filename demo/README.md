@@ -2,7 +2,7 @@
 
 This demo sends a real request to ZLAR Approver. If you approve, n8n copies the reviewed text into its execution output and reports that step as executed. Nothing is posted or emailed.
 
-[Download ZLAR Approver](https://www.zlar.ai/zlar-approver) on your phone and [install the ZLAR nodes](../README.md#install) on your self-hosted n8n instance first. If you already have a paired phone and a working credential, skip to [Import and run](#import-and-run).
+[Download ZLAR Approver](https://www.zlar.ai/zlar-approver) on your phone and [install ZLAR Approver](../README.md#install) on your self-hosted n8n instance first. If you already have a paired phone and a working credential, skip to [Import and run](#import-and-run).
 
 ## Get a credential from ZLAR
 
@@ -13,7 +13,7 @@ This demo sends a real request to ZLAR Approver. If you approve, n8n copies the 
 
 ## Import and run
 
-1. Download the raw [workflow.json](workflow.json) for version 2. In n8n, open a new workflow, choose **… → Import from File**, and select the JSON file.
+1. Download the raw [workflow.json](workflow.json) for package 0.3.0. In n8n, open a new workflow, choose **… → Import from File**, and select the JSON file.
 2. Open **ZLAR Request Approval**. Select or create a **ZLAR API** credential. Enter the token alone in **Bearer Token**, without the `Bearer` prefix. Paste the verified key into **Destination Public Key** and save.
 3. Select the **same credential** on **ZLAR Report Outcome** and **Report demo failure**. Each step saves its selection separately. Save the workflow. Keep the token out of the workflow JSON and node parameters.
 4. Choose **Execute workflow**. The request node waits while you review “Release notes ready for review” on your phone. It checks every 15 seconds for up to 10 minutes.
@@ -32,9 +32,7 @@ Open **ZLAR Request Approval → Parameters → Additional Options → Add Optio
 
 ## Earlier installations
 
-The current demo uses `@zlar/n8n-nodes-zlar-approver`. If you tested an unscoped v2 build, import the current workflow in a fresh canvas and reselect your credential on all three steps.
-
-For the unscoped package 0.1.0 only, import [workflow-v1.json](workflow-v1.json). Select **Bearer Auth** on all three ZLAR steps, restrict allowed domains to `approvals.zlar.ai` and enter the destination public key on **ZLAR Request Approval**. The Approver field is directly on that node in 0.1.0.
+Version 0.3.0 removes both previous node types. Import the new demo on a fresh canvas and reselect your credential on all three **ZLAR Approver** instances. The request uses **Approval → Request Approval**. Both reports use **Execution → Report Outcome**. The canvas names are unchanged to preserve approval ID expressions. For custom workflows, follow the [migration guide](../README.md#migrating-to-030).
 
 ## Need help?
 

@@ -1,6 +1,6 @@
 {
 	"name": "@zlar/n8n-nodes-zlar-approver",
-	"version": "0.2.1",
+	"version": "0.3.0",
 	"description": "Request signed ZLAR phone approvals and report workflow outcomes",
 	"private": false,
 	"publishConfig": {
@@ -15,7 +15,7 @@
 		"demo"
 	],
 	"scripts": {
-		"build": "tsc && node scripts/icons.mjs",
+		"build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc && node scripts/icons.mjs",
 		"test": "npm run build && node --test test/*.test.mts",
 		"lint": "eslint nodes credentials",
 		"scan": "scan-community-package ."
@@ -23,8 +23,7 @@
 	"n8n": {
 		"n8nNodesApiVersion": 1,
 		"nodes": [
-			"dist/nodes/ZlarRequestApproval/ZlarRequestApproval.node.js",
-			"dist/nodes/ZlarReportOutcome/ZlarReportOutcome.node.js"
+			"dist/nodes/ZlarApprover/ZlarApprover.node.js"
 		],
 		"credentials": [
 			"dist/credentials/ZlarApi.credentials.js"
